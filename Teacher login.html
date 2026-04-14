@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Control</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+
+    <style>
+        :root {
+            --bg: #05070a;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.5);
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --neon-purple: #a855f7;
+            --danger: #ef4444;
+            --success: #10b981;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg);
+            background-image: 
+                radial-gradient(circle at 0% 0%, rgba(59, 130, 246, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 100% 100%, rgba(168, 85, 247, 0.12) 0%, transparent 40%);
+            color: var(--text-main);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* --- Header --- */
+        .header {
+            position: fixed;
+            top: 0; width: 100%;
+            background: rgba(5, 7, 10, 0.8);
+            backdrop-filter: blur(12px);
+            padding: 18px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--glass-border);
+            z-index: 1000;
+        }
+
+        .header h2 {
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            background: linear-gradient(to right, #3b82f6, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .logout-btn {
+            color: var(--danger);
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 8px 18px;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+
+        .logout-btn:hover {
+            background: var(--danger);
+            color: white;
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.4);
+        }
+
+        /* --- Sidebar --- */
+        .sidebar {
+            position: fixed;
+            width: 260px;
+            height: calc(100vh - 120px);
+            top: 100px;
+            left: 20px;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 20px 12px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 14px 20px;
+            color: var(--text-dim);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            border-radius: 12px;
+            transition: 0.2s;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+        }
+
+        .nav-link.active {
+            background: linear-gradient(90deg, rgba(59, 130, 246, 0.15), transparent);
+            color: var(--accent);
+            border-left: 4px solid var(--accent);
+        }
+
+        /* --- Content Area --- */
+        .main-content {
+            margin-left: 300px;
+            padding: 120px 40px 40px 20px;
+            max-width: 1400px;
+        }
+
+        h1 { font-size: 28px; font-weight: 800; margin-bottom: 28px; letter-spacing: -0.5px; }
+
+        .card {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 30px;
+            margin-bottom: 24px;
+        }
+
+        /* --- Components --- */
+        .enroll-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 14px 18px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: #fff;
+            font-family: inherit;
+            transition: 0.3s;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        button {
+            padding: 14px 28px;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.4);
+        }
+
+        .btn-danger {
+            background: transparent;
+            border: 1px solid var(--danger);
+            color: var(--danger);
+        }
+
+        .btn-danger:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* --- Student List --- */
+        #studentListContainer {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .student-account-card {
+            background: var(--glass);
+            border-radius: 20px;
+            padding: 24px;
+            border: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .student-info h3 { font-size: 18px; margin-bottom: 4px; }
+        .student-info p { font-size: 13px; color: var(--text-dim); font-family: 'JetBrains Mono'; }
+
+        .qr-box {
+            background: white;
+            padding: 8px;
+            border-radius: 8px;
+            height: 116px; /* 100px QR + padding */
+        }
+
+        /* --- Scanner --- */
+        #reader {
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid var(--glass-border);
+            margin: 20px 0;
+            background: #000;
+        }
+
+        #teacherScanResult {
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 700;
+            margin-top: 15px;
+            font-family: 'JetBrains Mono';
+        }
+
+        /* --- Attendance Log --- */
+        .log-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .log-row {
+            display: grid;
+            grid-template-columns: 2fr 1.5fr 1.5fr;
+            padding: 15px;
+            border-bottom: 1px solid var(--glass-border);
+            font-size: 14px;
+        }
+
+        .log-header {
+            font-weight: 800;
+            color: var(--accent);
+            text-transform: uppercase;
+            font-size: 12px;
+        }
+
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 6px;
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="header">
+    <h2>TEACHER_PANEL</h2>
+    <a href="index.html" class="logout-btn">Log Out</a>
+</div>
+
+<div class="sidebar">
+    <a href="#" onclick="showTab(0)" class="nav-link active">Announcements</a>
+    <a href="#" onclick="showTab(1)" class="nav-link">Student Registry</a>
+    <a href="#" onclick="showTab(2)" class="nav-link">Biometric Scanner</a>
+    <a href="#" onclick="showTab(3)" class="nav-link">Attendance Logs</a>
+</div>
+
+<div class="main-content">
+
+    <div id="tab0" class="tab">
+        <h1>Global Announcements</h1>
+        <div class="card">
+            <p style="color: var(--text-dim); margin-bottom: 15px; font-size: 14px;">Broadcast a message to all student terminals.</p>
+            <textarea id="announcementInput" rows="4" placeholder="Enter system broadcast..."></textarea>
+            <button onclick="saveAnnouncement()" style="margin-top: 15px;">Send</button>
+        </div>
+    </div>
+
+    <div id="tab1" class="tab" style="display:none">
+        <h1>Student Registry</h1>
+        <div class="card">
+            <div class="enroll-form">
+                <input id="regName" placeholder="Full Name">
+                <input id="regID" placeholder="Student ID (e.g. 2024-001)">
+                <input id="regUser" placeholder="Username">
+                <input id="regPass" type="password" placeholder="Access Password">
+                <button onclick="enrollStudent()" style="grid-column: span 2;">Enter</button>
+            </div>
+        </div>
+        <div id="studentListContainer"></div>
+    </div>
+
+    <div id="tab2" class="tab" style="display:none">
+        <h1>System Scanner</h1>
+        <div class="card" style="max-width: 600px; margin: 0 auto;">
+            <div id="reader"></div>
+            <div style="display: flex; gap: 10px; justify-content: center;">
+                <button onclick="startTeacherScanner()">Open Lens</button>
+            </div>
+            <div id="teacherScanResult">READY FOR INPUT...</div>
+        </div>
+    </div>
+
+    <div id="tab3" class="tab" style="display:none">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+            <h1>Access Logs</h1>
+            <button class="btn-danger" style="padding: 8px 16px;" onclick="clearLogs()">Delete Log</button>
+        </div>
+        <div class="card">
+            <div class="log-row log-header">
+                <div>Identity</div>
+                <div>ID Reference</div>
+                <div>Timestamp</div>
+            </div>
+            <div id="attendanceLog"></div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+ // ================= CORE SYSTEM DATA =================
+let students = JSON.parse(localStorage.getItem('students')) || [];
+let attendance = JSON.parse(localStorage.getItem('attendance')) || [];
+
+function saveToStorage() {
+    localStorage.setItem('students', JSON.stringify(students));
+    localStorage.setItem('attendance', JSON.stringify(attendance));
+}
+
+// ================= NAVIGATION CONTROL =================
+function showTab(n) {
+    document.querySelectorAll('.tab').forEach(t => t.style.display = 'none');
+    document.getElementById('tab' + n).style.display = 'block';
+
+    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+    document.querySelectorAll('.nav-link')[n].classList.add('active');
+
+    if (n === 1) renderStudents();
+    if (n === 3) renderAttendance();
+}
+
+// ================= STUDENT REGISTRY =================
+function enrollStudent() {
+    const name = document.getElementById('regName').value.trim();
+    const sid = document.getElementById('regID').value.trim();
+    const user = document.getElementById('regUser').value.trim();
+    const pass = document.getElementById('regPass').value.trim();
+
+    if (!name || !sid || !user || !pass) return alert("CRITICAL: Fields incomplete.");
+    if (students.find(s => s.user === user)) return alert("ERROR: Identity conflict.");
+
+    const newStudent = { id: Date.now(), name, sid, user, pass };
+    students.push(newStudent);
+    saveToStorage();
+
+    ['regName', 'regID', 'regUser', 'regPass'].forEach(id => document.getElementById(id).value = '');
+    renderStudents();
+}
+
+function activateStudent(username) {
+    const student = students.find(s => s.user === username);
+    if (student) {
+        localStorage.setItem('currentStudent', JSON.stringify(student));
+        alert(`TERMINAL ACTIVATED: ${student.name.toUpperCase()}`);
+    }
+}
+
+function removeStudent(id) {
+    if (confirm("Execute permanent data deletion?")) {
+        students = students.filter(s => s.id !== id);
+        saveToStorage();
+        renderStudents();
+    }
+}
+
+function renderStudents() {
+    const container = document.getElementById('studentListContainer');
+    if (!container) return;
+    container.innerHTML = '';
+
+    students.forEach(s => {
+        const div = document.createElement('div');
+        div.className = 'student-account-card';
+        div.innerHTML = `
+            <div class="student-info">
+                <h3>${s.name}</h3>
+                <p>UID: ${s.sid}</p>
+                <p>USR: ${s.user}</p>
+                <div style="display:flex; gap:10px; margin-top:10px;">
+                    <button onclick="activateStudent('${s.user}')" style="background:var(--success); padding: 6px 12px; font-size:10px">LOGIN VIEW</button>
+                    <button class="btn-danger" style="padding: 6px 12px; font-size:10px" onclick="removeStudent(${s.id})">Terminate</button>
+                </div>
+            </div>
+            <div class="qr-box" id="qr-${s.id}"></div>
+        `;
+        container.appendChild(div);
+
+        new QRCode(document.getElementById(`qr-${s.id}`), {
+            text: `Student:${s.sid}`,
+            width: 100,
+            height: 100,
+            colorDark: "#000000",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.H
+        });
+    });
+}
+
+// ================= BIOMETRIC SCANNER =================
+let html5QrCode;
+let isScanning = false;
+let lastScannedId = null;
+let lastScanTime = 0;
+
+async function startTeacherScanner() {
+    if (isScanning) return;
+    const resultDiv = document.getElementById('teacherScanResult');
+    resultDiv.style.color = "var(--accent)";
+    resultDiv.innerHTML = "INITIALIZING LENS...";
+
+    if (!html5QrCode) html5QrCode = new Html5Qrcode("reader");
+
+    try {
+        isScanning = true;
+        await html5QrCode.start(
+            { facingMode: "environment" },
+            { 
+                fps: 20, 
+                qrbox: { width: 250, height: 250 }, 
+                aspectRatio: 1.0 
+            },
+            (decodedText) => {
+                handleScan(decodedText);
+            }
+        );
+    } catch (err) {
+        resultDiv.innerHTML = "HARDWARE_ERROR: " + err;
+        isScanning = false;
+    }
+}
+
+async function stopScanner() {
+    if (html5QrCode && isScanning) {
+        await html5QrCode.stop();
+        isScanning = false;
+        document.getElementById('teacherScanResult').innerHTML = "SCANNER_OFFLINE";
+    }
+}
+
+function handleScan(decodedText) {
+    const resultDiv = document.getElementById('teacherScanResult');
+    
+    // Check if the QR code follows your format "Student:ID"
+    if (!decodedText.startsWith("Student:")) return;
+
+    const sid = decodedText.replace("Student:", "").trim();
+    const now = Date.now();
+
+    // Prevent duplicate logs within 5 seconds to avoid spamming the same student
+    if (sid === lastScannedId && (now - lastScanTime) < 5000) return;
+
+    // Find student in your "database" (localStorage)
+    const student = students.find(s => s.sid === sid);
+    
+    if (!student) {
+        resultDiv.innerHTML = `<div style="color:var(--danger); border:1px solid var(--danger); padding:10px; border-radius:8px;">IDENTITY_UNKNOWN: ${sid}</div>`;
+        return;
+    }
+
+    // Success Sound
+    new Audio('https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3').play().catch(() => {});
+
+    // Update state
+    lastScannedId = sid;
+    lastScanTime = now;
+
+    // 1. ADD TO ARRAY
+    const logEntry = { 
+        name: student.name, 
+        sid: student.sid, 
+        time: new Date().toLocaleString() 
+    };
+    attendance.unshift(logEntry);
+
+    // 2. COMMIT TO LOCALSTORAGE IMMEDIATELY
+    saveToStorage();
+
+    // 3. RE-RENDER HIDDEN LOGS (So it's ready when you switch tabs)
+    renderAttendance();
+
+    // 4. UI FEEDBACK
+    resultDiv.innerHTML = `
+        <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid var(--success); border-radius: 12px; padding: 15px; text-align: left; animation: scannerPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
+            <div style="color: var(--success); font-size: 10px; font-weight: 800; margin-bottom: 8px; letter-spacing: 1px;">AUTHENTICATION_SUCCESSFUL</div>
+            <div style="font-size: 18px; font-weight: 800; color: #fff; margin-bottom: 4px;">${student.name.toUpperCase()}</div>
+            <div style="display: flex; justify-content: space-between; font-family: 'JetBrains Mono'; font-size: 11px;">
+                <span style="color: var(--accent);">${student.sid}</span>
+                <span style="color: var(--text-dim);">${new Date().toLocaleTimeString()}</span>
+            </div>
+        </div>
+    `;
+}
+
+// ================= ATTENDANCE LOGS =================
+function renderAttendance() {
+    const logContainer = document.getElementById('attendanceLog');
+    if (!logContainer) return;
+
+    if (attendance.length === 0) {
+        logContainer.innerHTML = '<div style="padding:20px; text-align:center; opacity:0.5;">NO RECORDS FOUND</div>';
+        return;
+    }
+
+    logContainer.innerHTML = attendance.map((a, index) => `
+        <div class="log-row ${index === 0 ? 'new-entry-highlight' : ''}">
+            <div style="font-weight:600">
+                <span class="status-badge">AUTHORIZED</span> ${a.name}
+            </div>
+            <div style="font-family: 'JetBrains Mono'; opacity: 0.7">${a.sid}</div>
+            <div style="font-size: 12px; color: var(--text-dim)">${a.time}</div>
+        </div>
+    `).join('');
+}
+
+function clearLogs() {
+    if (confirm("Execute data wipe on all attendance logs?")) {
+        attendance = [];
+        saveToStorage();
+        renderAttendance();
+    }
+}
+
+function saveAnnouncement() {
+    localStorage.setItem('announcement', document.getElementById('announcementInput').value);
+    alert("Broadcast deployed.");
+}
+
+// INITIALIZE
+showTab(0);
+</script>
+
+</body>
+</html>

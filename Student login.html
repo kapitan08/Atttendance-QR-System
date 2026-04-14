@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        :root {
+            --bg: #05070a;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.5);
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg);
+            background-image: 
+                radial-gradient(circle at 0% 0%, rgba(59, 130, 246, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 100% 100%, rgba(168, 85, 247, 0.1) 0%, transparent 40%);
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        /* Futuristic Header */
+        .header {
+            position: fixed;
+            top: 0; width: 100%;
+            background: rgba(5, 7, 10, 0.8);
+            backdrop-filter: blur(12px);
+            padding: 18px 32px;
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid var(--glass-border);
+            z-index: 1000;
+        }
+
+        .header h2 {
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            background: linear-gradient(to right, #3b82f6, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logout-btn {
+            color: #ef4444;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 6px 16px;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 20px;
+            transition: 0.3s;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            width: 240px;
+            height: calc(100vh - 100px);
+            top: 80px; left: 20px;
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 20px 10px;
+        }
+
+        .nav-link {
+            display: flex;
+            padding: 14px 20px;
+            color: var(--text-dim);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            border-radius: 14px;
+            transition: 0.3s;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--accent);
+        }
+
+        .nav-link.active { border-right: 3px solid var(--accent); }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 280px;
+            padding: 100px 40px 40px 20px;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        #announcementDisplay {
+            color: #3b82f6;
+            font-weight: 500;
+            line-height: 1.6;
+            border-left: 4px solid var(--accent);
+        }
+
+        button {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+            transition: 0.3s;
+        }
+
+        button:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.5); }
+
+        /* QR Section */
+        #myQR {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            display: inline-block;
+            box-shadow: 0 0 30px rgba(59, 130, 246, 0.2);
+        }
+
+        /* List Items */
+        .list-item {
+            padding: 12px 0;
+            border-bottom: 1px solid var(--glass-border);
+            color: var(--text-dim);
+            display: flex;
+            align-items: center;
+        }
+
+        .list-item::before {
+            content: "ID_";
+            font-size: 10px;
+            color: var(--accent);
+            margin-right: 10px;
+            opacity: 0.7;
+        }
+
+        .success {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid #10b981;
+            color: #10b981;
+            padding: 15px;
+            border-radius: 12px;
+            margin-top: 15px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        #reader {
+            border-radius: 20px;
+            overflow: hidden;
+            border: 2px solid var(--accent);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        @media(max-width:900px){
+            .sidebar { display:none; }
+            .main-content { margin-left:0; padding: 100px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h2>STUDENT DASHBOARD</h2>
+    <a href="index.html" class="logout-btn">Log Out</a>
+</div>
+
+<div class="sidebar">
+    <a href="#" onclick="showTab(0)" class="nav-link active">Home Portal</a>
+    <a href="#" onclick="showTab(1)" class="nav-link">Personal ID (QR)</a>
+    <a href="#" onclick="showTab(2)" class="nav-link">Peer Directory</a>
+</div>
+
+<div class="main-content">
+
+    <div id="tab0" class="tab">
+        <h1>Welcome, <span id="studentName" style="color:var(--accent)"></span></h1>
+        <div class="card">
+            <h3 style="font-size:12px; color:var(--text-dim); margin-bottom:10px; text-transform:uppercase;">Latest Broadcast</h3>
+            <div id="announcementDisplay">Initializing connection...</div>
+        </div>
+    </div>
+
+    <div id="tab1" class="tab" style="display:none">
+        <h1>Identity QR Module</h1>
+        <div class="card" style="text-align:center">
+            <div id="myQR"></div>
+            <p style="margin-top:20px; color:var(--text-dim); font-size:14px; letter-spacing:1px">PRESENT FOR TEACHER SCANNER</p>
+        </div>
+    </div>
+
+    <div id="tab2" class="tab" style="display:none">
+        <h1>Active Peer Directory</h1>
+        <div id="classmateList" class="card"></div>
+    </div>
+
+</div>
+
+<script>
+// ================= SYSTEM INITIALIZATION =================
+// This reads the "active session" set by the Teacher's "LOGIN VIEW" button
+let currentStudent = JSON.parse(localStorage.getItem('currentStudent'));
+
+function init() {
+    if (!currentStudent) {
+        // If no one is logged in, show a fallback
+        document.getElementById('studentName').textContent = "Awaiting Authentication";
+        return;
+    }
+    
+    // Set the Name and generate the QR immediately
+    document.getElementById('studentName').textContent = currentStudent.name;
+    generateQR();
+    loadAnnouncement();
+}
+
+// ================= QR GENERATION =================
+function generateQR() {
+    const container = document.getElementById('myQR');
+    if (!container || !currentStudent) return;
+    
+    container.innerHTML = ''; // Clear previous
+
+    // CRITICAL: Must match teacher's scanner prefix "Student:"
+    new QRCode(container, {
+        text: `Student:${currentStudent.sid}`,
+        width: 220,
+        height: 220,
+        colorDark: "#000000",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.H
+    });
+}
+
+// ================= TAB SYSTEM =================
+function showTab(n) {
+    document.querySelectorAll('.tab').forEach(t => t.style.display = 'none');
+    document.getElementById('tab' + n).style.display = 'block';
+
+    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+    document.querySelectorAll('.nav-link')[n].classList.add('active');
+
+    // Re-generate QR if switching to the QR tab
+    if (n === 1) generateQR();
+    if (n === 2) renderClassmates();
+}
+
+// ================= ANNOUNCEMENTS =================
+function loadAnnouncement() {
+    const msg = localStorage.getItem('announcement');
+    const display = document.getElementById('announcementDisplay');
+    if(display) display.innerText = msg || "SYSTEMS OPERATIONAL. NO BROADCASTS.";
+}
+
+// ================= DIRECTORY =================
+function renderClassmates() {
+    const allStudents = JSON.parse(localStorage.getItem('students')) || [];
+    const list = document.getElementById('classmateList');
+    
+    if(!list) return;
+
+    list.innerHTML = allStudents.length 
+        ? allStudents.map(s => `
+            <div class="list-item">
+                ${s.name}
+            </div>
+        `).join('')
+        : "DIRECTORY OFFLINE";
+}
+
+// Start everything
+window.onload = init;
+showTab(0);
+
+// Auto-refresh announcements every 5 seconds
+setInterval(loadAnnouncement, 5000);
+</script>
+
+</body>
+</html>
